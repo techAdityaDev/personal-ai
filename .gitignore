@@ -1,0 +1,19 @@
+# Local Python environments and caches
+backend/venv/
+backend/__pycache__/
+*.py[cod]
+
+# Local application data and uploaded documents
+backend/*.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Frontend and Electron dependencies/build output
+node_modules/
+frontend/dist/
+Electron/dist/
+
+# Local environment files
+.env
+.env.*
+!.env.example
