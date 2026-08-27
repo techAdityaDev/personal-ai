@@ -17,15 +17,28 @@ export default function App() {
   const [activeId, setActiveId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [files, setFiles] = useState([]);
+  const [uploading, setUploading] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [ollamaStatus, setOllamaStatus] = useState("checking");
   const [models, setModels] = useState([]);
   const [selectedModel, setSelectedModel] = useState("qwen2.5:7b");
+  
 
   const scrollRef = useAutoScroll([messages]);
 
-  // Poll health so the LED reflects whether Ollama is actually reachable
-  useEffect(() => {
+const loadDocuments = async () => {
+  try {
+    const res = await fetch(`${API_BASE}/documents`);
+    const data = await res.json();
+    setFiles(data);
+  } catch {
+    console.error("Could not load documents");
+  }
+};
+
+// Poll health so the LED reflects whether Ollama is actually reachable
+useEffect(() => {
     const checkHealth = async () => {
       try {
         const res = await fetch(`${API_BASE}/health`);
@@ -51,6 +64,7 @@ export default function App() {
       })
       .catch(() => {});
     refreshConversations();
+    loadDocuments();
   }, []);
 
   const refreshConversations = async () => {
@@ -69,12 +83,42 @@ export default function App() {
     const data = await res.json();
     setMessages(data);
   };
+  
 
   const startNewChat = () => {
     setActiveId(null);
     setMessages([]);
   };
+  const uploadFiles = async (selectedFiles) => {
+  if (!selectedFiles.length) return;
 
+  setUploading(true);
+
+  try {
+    for (const file of selectedFiles) {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch(`${API_BASE}/documents`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.detail || "Upload failed");
+      }
+    }
+
+    await loadDocuments();
+  } catch (error) {
+    alert(`Upload failed: ${error.message}`);
+  } finally {
+    setUploading(false);
+  }
+};
+  
   const sendMessage = async () => {
     const text = input.trim();
     if (!text || isStreaming) return;
@@ -153,6 +197,11 @@ export default function App() {
     refreshConversations();
   };
 
+  const deleteDocument = async (id) => {
+    await fetch(`${API_BASE}/documents/${id}`, { method: "DELETE" });
+    loadDocuments();
+  };
+
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -192,6 +241,31 @@ export default function App() {
           {conversations.length === 0 && (
             <div className="empty-hint">No conversations yet.</div>
           )}
+        </div>
+
+        <div className="documents-section">
+          <div className="documents-header">
+            <span>DOCUMENTS</span>
+          </div>
+          <div className="documents-list">
+            {files.map((d) => (
+              <div key={d.id} className="document-item">
+                <span className="document-name">{d.filename}</span>
+                <button
+                  className="delete-btn"
+                  onClick={() => deleteDocument(d.id)}
+                  aria-label="Remove document"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            {files.length === 0 && (
+              <div className="empty-hint">
+                {uploading ? "Uploading…" : "No documents added."}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="status-panel">
@@ -246,6 +320,17 @@ export default function App() {
         </div>
 
         <div className="composer">
+          <label className="attach-btn" title="Add a document">
+            📎
+            <input
+              type="file"
+              multiple
+              accept=".pdf,.docx,.txt,.md,.csv"
+              onChange={(e) => uploadFiles(Array.from(e.target.files))}
+              disabled={uploading}
+              style={{ display: "none" }}
+            />
+          </label>
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -265,3 +350,4 @@ export default function App() {
     </div>
   );
 }
+  

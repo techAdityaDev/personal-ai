@@ -330,6 +330,74 @@ body {
   opacity: 0.9;
 }
 
+.attach-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.attach-btn:hover {
+  border-color: var(--amber);
+}
+
+.documents-section {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.documents-header {
+  padding: 0 10px 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.documents-list {
+  max-height: 140px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.document-item:hover {
+  background: var(--panel-raised);
+  color: var(--text);
+}
+
+.document-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-item .delete-btn {
+  opacity: 0;
+}
+
+.document-item:hover .delete-btn {
+  opacity: 1;
+}
+
 /* Scrollbars */
 .conversation-list::-webkit-scrollbar,
 .messages::-webkit-scrollbar {
