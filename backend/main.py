@@ -176,11 +176,11 @@ def chunk_text(text: str, chunk_words: int = 250, overlap_words: int = 40) -> li
 async def embed_text(text: str) -> list[float]:
     async with httpx.AsyncClient(timeout=60) as client:
         resp = await client.post(
-            f"{OLLAMA_URL}/api/embeddings",
-            json={"model": EMBED_MODEL, "prompt": text},
+            f"{OLLAMA_URL}/api/embed",
+            json={"model": EMBED_MODEL, "input": text},
         )
         resp.raise_for_status()
-        return resp.json()["embedding"]
+        return resp.json()["embeddings"][0]
 
 
 def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
